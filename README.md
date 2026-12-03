@@ -305,3 +305,51 @@ Esta planificación servirá como punto de partida para los siguientes hitos y p
 **Metodología:** Scrum  
 **Tecnología:** Python + FastAPI  
 
+
+---
+
+## Guía rápida de desarrollo local (`.venv`, ejecución y ramas)
+
+### 1. Crear entorno virtual e instalar dependencias
+
+```bash
+python -m venv .venv
+```
+
+Activar el entorno virtual:
+- **Windows (PowerShell):** `.venv\Scripts\Activate.ps1`
+- **Windows (CMD):** `.venv\Scripts\activate.bat`
+- **Linux / Mac:** `source .venv/bin/activate`
+
+Instalar dependencias:
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Arrancar la API y ejecutar pruebas
+
+```bash
+uvicorn main:app --reload
+```
+- Swagger UI disponible en: `http://127.0.0.1:8000/docs`
+
+Ejecutar tests:
+```bash
+pytest
+```
+
+### 3. Flujo de ramas en Git
+
+Cada desarrollador trabaja en su propia rama desde `main` y abre una **Pull Request** al terminar:
+- `feature/remove-bg`
+- `feature/watermark`
+- `feature/resize`
+- `feature/filters`
+- `feature/crop`
+- `feature/convert-format`
+
+```bash
+git checkout main
+git pull origin main
+git checkout -b feature/nombre-modulo
+```

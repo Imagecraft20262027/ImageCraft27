@@ -1,0 +1,45 @@
+from fastapi import FastAPI, Response
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import RedirectResponse
+from routers import health
+
+app = FastAPI(
+    title="ImageCraft API",
+    description="API REST modular para procesamiento y transformación de imágenes.",
+    version="0.1.0",
+    docs_url=None,
+)
+
+FAVICON_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+    '<rect width="64" height="64" rx="12" fill="#0f2042"/>'
+    '<rect x="12" y="16" width="40" height="32" rx="4" fill="none" stroke="#ffffff" stroke-width="4"/>'
+    '<circle cx="24" cy="28" r="4" fill="#a6192e"/>'
+    '<path d="M16 44l10-10 8 8 6-6 8 8" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>'
+)
+
+
+@app.get("/", include_in_schema=False)
+def redirect_to_docs():
+    """Redirige la raíz a la documentación interactiva Swagger."""
+    return RedirectResponse(url="/docs")
+
+
+@app.get("/docs", include_in_schema=False)
+def custom_swagger_ui_html():
+    """Sirve Swagger UI con el favicon personalizado de ImageCraft."""
+    return get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title=f"{app.title} - Swagger UI",
+        swagger_favicon_url="/favicon.ico",
+    )
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    """Devuelve el icono personalizado de ImageCraft."""
+    return Response(content=FAVICON_SVG, media_type="image/svg+xml")
+
+
+app.include_router(health.router, prefix="/api/v1", tags=["Health"])
