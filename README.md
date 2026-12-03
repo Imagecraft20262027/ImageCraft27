@@ -191,38 +191,48 @@ Para facilitar la organización, comunicación y desarrollo del proyecto se util
 
 ### 4.1. Organización del repositorio
 
-Se propone la siguiente estructura inicial:
+El código vive en la raíz del repositorio (no hay carpeta `app/`). La aplicación se arranca con `uvicorn main:app --reload`.
 
 ```text
-ImageCraft/
+ImageCraft27/
 │
-├── app/
-│   ├── main.py
-│   ├── routers/
-│   │   ├── background.py
-│   │   ├── watermark.py
-│   │   ├── resize.py
-│   │   ├── filters.py
-│   │   └── crop.py
-│   │
-│   ├── services/
-│   │   └── image_service.py
-│   │
-│   └── utils/
-│       └── image_utils.py
+├── main.py                 # Crea la app FastAPI e incluye los routers
+│
+├── routers/                # Un archivo por módulo (endpoints)
+│   ├── __init__.py
+│   ├── health.py           # Ya existe: GET /api/v1/health
+│   ├── crop_rotate.py      # Issue #1
+│   ├── watermark.py        # Issue #2
+│   ├── filters.py          # Issue #3
+│   └── resize_convert.py   # Issue #4
+│
+├── services/               # Lógica de procesamiento con Pillow
+│   ├── __init__.py
+│   └── <modulo>_service.py
+│
+├── utils/                  # Validación y utilidades comunes (Issue #6)
+│   ├── __init__.py
+│   └── image_utils.py
 │
 ├── tests/
-│   ├── test_background.py
-│   ├── test_watermark.py
-│   ├── test_resize.py
-│   └── test_filters.py
+│   ├── test_health.py      # Ya existe
+│   └── test_<modulo>.py
 │
 ├── requirements.txt
+├── pytest.ini
 ├── .gitignore
 └── README.md
 ```
 
-Esta estructura permitirá separar las rutas de la API, la lógica de procesamiento de imágenes y las pruebas.
+Convenciones para todos los módulos:
+
+- Cada router se define en `routers/<modulo>.py` con `router = APIRouter()` y se incluye en `main.py` con el prefijo `/api/v1` (igual que `health`).
+- Los imports son desde la raíz: `from routers import watermark`, `from services.watermark_service import ...`.
+- La lógica de imagen va en `services/`, no en el router; así se puede probar por separado.
+- Cada módulo añade sus pruebas en `tests/test_<modulo>.py`.
+- `services/` y `utils/` los crea quien los necesite primero (con su `__init__.py`).
+
+Esta estructura permite separar las rutas de la API, la lógica de procesamiento de imágenes y las pruebas.
 
 ---
 
@@ -340,13 +350,13 @@ pytest
 
 ### 3. Flujo de ramas en Git
 
-Cada desarrollador trabaja en su propia rama desde `main` y abre una **Pull Request** al terminar:
-- `feature/remove-bg`
-- `feature/watermark`
-- `feature/resize`
-- `feature/filters`
-- `feature/crop`
-- `feature/convert-format`
+Cada desarrollador trabaja en su propia rama desde `main` y abre una **Pull Request** al terminar. Las ramas son las indicadas en cada Issue:
+- `feature/crop-rotate` (Issue #1)
+- `feature/watermark` (Issue #2)
+- `feature/filters` (Issue #3)
+- `feature/resize-convert` (Issue #4)
+- `feature/testing-docs` (Issue #5)
+- `feature/integration-validation` (Issue #6)
 
 ```bash
 git checkout main
