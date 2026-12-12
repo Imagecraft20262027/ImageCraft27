@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Response
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import RedirectResponse
-
+# Los manejadores globales de errores se centralizan en core/exception_handlers.py
 from core.exception_handlers import register_exception_handlers
 from routers import crop_rotate, health, watermark
 
