@@ -1,8 +1,12 @@
 import logging
+
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.exceptions import RequestValidationErrorfrom fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import RedirectResponse
-from routers import health
+from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import JSONResponse, RedirectResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from routers import crop_rotate, health, watermark
 
 logger = logging.getLogger("imagecraft")
 
@@ -21,6 +25,52 @@ FAVICON_SVG = (
     '<path d="M16 44l10-10 8 8 6-6 8 8" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
     '</svg>'
 )
+
+
+def _format_detail_message(detail: object) -> str:
+    """Garantiza que `detail` sea siempre un string legible."""
+    if isinstance(detail, str) and detail.strip():
+        return detail
+    if isinstance(detail, (list, dict)):
+        return str(detail)
+    return "Ha ocurrido un error en la solicitud."
+
+
+@app.exception_handler(HTTPException)
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    """Devuelve cualquier error HTTP como {"detail": "mensaje"}."""
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": _format_detail_message(exc.detail)},
+        headers=exc.headers,
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Convierte errores de validación de FastAPI/Pydantic en {"detail": "mensaje"}."""
+    messages = []
+    for err in exc.errors():
+        loc = " -> ".join(str(part) for part in err.get("loc", []) if part != "body")
+        msg = err.get("msg", "Dato no válido.")
+        messages.append(f"{loc}: {msg}" if loc else msg)
+
+    summary = "; ".join(messages) if messages else "Datos de entrada no válidos."
+    return JSONResponse(
+        status_code=422,
+        content={"detail": f"Error de validación en la solicitud: {summary}"},
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Evita fugas de trazas internas y responde con {"detail": "mensaje"}."""
+    logger.exception("Error no controlado en %s %s: %s", request.method, request.url.path, exc)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Error interno del servidor."},
+    )
 
 
 @app.get("/", include_in_schema=False)
@@ -46,3 +96,5 @@ def favicon():
 
 
 app.include_router(health.router, prefix="/api/v1", tags=["Health"])
+app.include_router(crop_rotate.router, prefix="/api/v1", tags=["Crop & Rotate"])
+app.include_router(watermark.router, prefix="/api/v1", tags=["Watermark"])
