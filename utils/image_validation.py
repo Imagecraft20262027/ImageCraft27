@@ -10,17 +10,16 @@ ALLOWED_MIME_TYPES = {
 }
 ALLOWED_PIL_FORMATS = {"PNG", "JPEG", "WEBP"}
 
-# Configurable por entorno (por defecto 5 MB)
 MAX_IMAGE_SIZE_MB = float(os.getenv("MAX_IMAGE_SIZE_MB", "5"))
 MAX_IMAGE_SIZE_BYTES = int(MAX_IMAGE_SIZE_MB * 1024 * 1024)
 
 
-async def validate_and_load_image(
+async def validate_image_upload(
     file: UploadFile,
     field_name: str = "file",
     max_size_bytes: int = MAX_IMAGE_SIZE_BYTES,
-) -> Image.Image:
-    """Valida formato (PNG, JPEG, WEBP) y tamaño máximo, y devuelve la imagen PIL cargada."""
+) -> bytes:
+    """Valida formato (PNG, JPEG o WEBP) y tamaño máximo; devuelve los bytes si es válida."""
     if file.content_type and file.content_type.lower() not in ALLOWED_MIME_TYPES:
         allowed_str = ", ".join(sorted(ALLOWED_PIL_FORMATS))
         raise HTTPException(
@@ -52,17 +51,16 @@ async def validate_and_load_image(
         )
 
     try:
-        with Image.open(io.BytesIO(content)) as probe:
-            probe.verify()
-        imagen = Image.open(io.BytesIO(content))
-        imagen.load()
+        with Image.open(io.BytesIO(content)) as img:
+            img.verify()
+        with Image.open(io.BytesIO(content)) as img:
+            detected_format = (img.format or "").upper()
     except (UnidentifiedImageError, OSError):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"El campo '{field_name}' no es una imagen válida o está corrupto.",
         )
 
-    detected_format = (imagen.format or "").upper()
     if detected_format not in ALLOWED_PIL_FORMATS:
         allowed_str = ", ".join(sorted(ALLOWED_PIL_FORMATS))
         raise HTTPException(
@@ -73,4 +71,4 @@ async def validate_and_load_image(
             ),
         )
 
-    return imagen
+    return content
