@@ -1,7 +1,10 @@
-from fastapi import FastAPI, Response
-from fastapi.openapi.docs import get_swagger_ui_html
+import logging
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationErrorfrom fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import RedirectResponse
 from routers import health
+
+logger = logging.getLogger("imagecraft")
 
 app = FastAPI(
     title="ImageCraft API",
