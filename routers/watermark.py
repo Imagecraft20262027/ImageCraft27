@@ -5,27 +5,21 @@ from typing import Literal, Optional, Union
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
-from PIL import Image, UnidentifiedImageError
+from PIL import Image
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from services.watermark_service import aplicar_marca_de_agua
+from utils.image_validation import validate_image_upload
 
 router = APIRouter()
 
 TIPOS_SALIDA = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}
 
 
-async def _leer_imagen(archivo: UploadFile, nombre_campo: str) -> Image.Image:
-    """Lee un archivo subido y lo abre con Pillow, o responde 400 si no es una imagen."""
-    contenido = await archivo.read()
-    try:
-        imagen = Image.open(io.BytesIO(contenido))
-        imagen.load()
-    except (UnidentifiedImageError, OSError):
-        raise HTTPException(
-            status_code=400,
-            detail=f"El campo '{nombre_campo}' no es una imagen válida.",
-        )
+def _abrir_imagen_desde_bytes(data: bytes) -> Image.Image:
+    """Abre y carga una imagen ya validada desde bytes."""
+    imagen = Image.open(io.BytesIO(data))
+    imagen.load()
     return imagen
 
 
@@ -55,8 +49,8 @@ async def add_watermark(
 ):
     """Superpone un texto o un logotipo sobre la imagen y la devuelve.
 
-    - Hay que enviar `text` o `logo`; si llegan los dos, se usa el logotipo.
-    - La imagen se devuelve en su mismo formato (PNG, JPEG o WEBP); cualquier otro formato se devuelve como PNG.
+- Hay que enviar `text` o `logo`; si llegan los dos, se usa el logotipo.
+- La imagen se devuelve en su mismo formato (PNG, JPEG o WEBP); cualquier otro formato se devuelve como PNG.
     """
     # Un logo vacío ("" o sin nombre de archivo) cuenta como que no se ha enviado.
     # Ojo: el archivo llega como UploadFile de Starlette (la clase base), no la de FastAPI.
@@ -67,10 +61,21 @@ async def add_watermark(
     if not text and logo is None:
         raise HTTPException(status_code=400, detail="Debes enviar un texto (text) o un logotipo (logo).")
 
-    imagen = await _leer_imagen(file, "file")
-    imagen_logo = await _leer_imagen(logo, "logo") if logo is not None else None
+    file_bytes = await validate_image_upload(file, field_name="file")
+    imagen = _abrir_imagen_desde_bytes(file_bytes)
 
-    resultado = aplicar_marca_de_agua(imagen, text=text, logo=imagen_logo, position=position, opacity=opacity)
+    imagen_logo = None
+    if logo is not None:
+        logo_bytes = await validate_image_upload(logo, field_name="logo")
+        imagen_logo = _abrir_imagen_desde_bytes(logo_bytes)
+
+    resultado = aplicar_marca_de_agua(
+        imagen,
+        text=text,
+        logo=imagen_logo,
+        position=position,
+        opacity=opacity,
+    )
 
     formato = imagen.format if imagen.format in TIPOS_SALIDA else "PNG"
     if formato == "JPEG":
