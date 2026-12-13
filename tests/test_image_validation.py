@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from main import app
+from routers import crop_rotate
 from utils import image_validation
 
 client = TestClient(app, raise_server_exceptions=False)
@@ -89,7 +90,7 @@ def test_oversized_file_rejected_via_testclient():
             max_size_bytes=64,
         )
 
-    with patch.object(image_validation, "validate_image_upload", side_effect=_small_limit_validate):
+    with patch.object(crop_rotate, "validate_image_upload", side_effect=_small_limit_validate):
         response = client.post(
             "/api/v1/crop-rotate",
             files={"file": ("grande.png", big_png, "image/png")},
