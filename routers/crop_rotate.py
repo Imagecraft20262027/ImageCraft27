@@ -1,7 +1,10 @@
 from typing import Optional
+
 from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile
+
 from services.crop_rotate_service import crop_and_rotate_image
 from utils.image_validation import validate_image_upload
+
 router = APIRouter()
 
 
@@ -42,8 +45,6 @@ async def crop_rotate_endpoint(
 ):
     """Endpoint para recortar y/o rotar una imagen."""
     image_bytes = await validate_image_upload(file, field_name="file")
-    if not image_bytes:
-        raise HTTPException(status_code=400, detail="El archivo está vacío.")
 
     try:
         processed_bytes, media_type = crop_and_rotate_image(
