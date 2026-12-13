@@ -205,8 +205,8 @@ ImageCraft27/
 │   ├── watermark.py        # Issue #2
 │   ├── filters.py          # Issue #3
 │   └── resize_convert.py   # Issue #4
-├── Core/
-├   ├── __init__.py
+├── core/
+|   ├── __init__.py
 │   └── exception_handlers.py
 ├── services/               # Lógica de procesamiento con Pillow
 │   ├── __init__.py
