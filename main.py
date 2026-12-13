@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Response
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import RedirectResponse
-from routers import health
+from routers import health, resize_convert
 
 app = FastAPI(
     title="ImageCraft API",
@@ -43,3 +43,4 @@ def favicon():
 
 
 app.include_router(health.router, prefix="/api/v1", tags=["Health"])
+app.include_router(resize_convert.router, prefix="/api/v1", tags=["Resize & Convert"])
