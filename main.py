@@ -1,7 +1,8 @@
 from fastapi import FastAPI, Response
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import RedirectResponse
-
+# Los manejadores globales de errores se centralizan en core/exception_handlers.py
+from core.exception_handlers import register_exception_handlers
 from routers import crop_rotate, health, resize_convert, watermark
 
 app = FastAPI(
@@ -11,6 +12,7 @@ app = FastAPI(
     docs_url=None,
 )
 
+register_exception_handlers(app)
 
 FAVICON_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
