@@ -2,8 +2,7 @@ from fastapi import FastAPI, Response
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import RedirectResponse
 
-from routers import crop_rotate, health, watermark
-
+from routers import crop_rotate, health, resize_convert, watermark
 
 app = FastAPI(
     title="ImageCraft API",
@@ -68,4 +67,10 @@ app.include_router(
     watermark.router,
     prefix="/api/v1",
     tags=["Watermark"],
+)
+
+app.include_router(
+    resize_convert.router,
+    prefix="/api/v1",
+    tags=["Resize & Convert"],
 )
