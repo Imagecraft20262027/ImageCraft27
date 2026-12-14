@@ -9,6 +9,8 @@ from services.resize_convert_service import (
     convertir_formato,
 )
 
+from utils.image_validation import validate_image_upload
+
 router = APIRouter()
 
 
@@ -33,7 +35,7 @@ router = APIRouter()
         400: {"description": "Imagen o parámetros incorrectos"},
     },
 )
-def resize_convert(
+async def resize_convert(
     file: UploadFile = File(...),
     width: int | None = Form(None, gt=0),
     height: int | None = Form(None, gt=0),
@@ -46,8 +48,8 @@ def resize_convert(
     """
 
     try:
-        # Leer el contenido del archivo recibido
-        imagen_bytes = file.file.read()
+        # Validar la imagen mediante la función común del proyecto
+        imagen_bytes = await validate_image_upload(file)
 
         # Mantener el formato original si no se indica otro
         if format is None:
