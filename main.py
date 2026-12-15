@@ -5,11 +5,32 @@ from fastapi.responses import RedirectResponse
 from core.exception_handlers import register_exception_handlers
 from routers import crop_rotate, health, resize_convert, watermark
 
+# Descripción de cada grupo de endpoints (aparece en Swagger junto al nombre del tag).
+TAGS_METADATA = [
+    {
+        "name": "Health",
+        "description": "Comprobación del estado de la API.",
+    },
+    {
+        "name": "Crop & Rotate",
+        "description": "Recortar una imagen por coordenadas y/o rotarla.",
+    },
+    {
+        "name": "Watermark",
+        "description": "Añadir una marca de agua de texto o de logotipo a una imagen.",
+    },
+    {
+        "name": "Resize & Convert",
+        "description": "Cambiar el tamaño de una imagen y convertirla entre PNG, JPEG y WEBP.",
+    },
+]
+
 app = FastAPI(
     title="ImageCraft API",
     description="API REST modular para procesamiento y transformación de imágenes.",
     version="0.1.0",
     docs_url=None,
+    openapi_tags=TAGS_METADATA,
 )
 
 register_exception_handlers(app)
