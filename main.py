@@ -23,6 +23,10 @@ TAGS_METADATA = [
         "name": "Resize & Convert",
         "description": "Cambiar el tamaño de una imagen y convertirla entre PNG, JPEG y WEBP.",
     },
+    {
+        "name": "Filters",
+        "description": "Aplicar filtros a una imagen, como blanco y negro, sepia, desenfoque o nitidez.",
+    },
 ]
 
 app = FastAPI(

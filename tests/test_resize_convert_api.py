@@ -143,6 +143,23 @@ def test_archivo_que_no_es_una_imagen_valida_responde_400(contenido, nombre, mim
     _assert_error_json(_post(contenido, nombre=nombre, mime=mime), 400)
 
 
+def test_imagen_de_entrada_en_formato_no_admitido_responde_400():
+    """Validación común: solo se aceptan PNG, JPEG y WEBP como entrada (aunque se pida otro formato)."""
+    gif = _imagen_bytes("GIF")
+    detalle = _assert_error_json(
+        _post(gif, nombre="anim.gif", mime="image/gif", format="png"), 400
+    )
+    assert "file" in detalle
+    assert "image/gif" in detalle
+
+
+def test_archivo_de_mas_de_10_mb_responde_400():
+    """Validación común: el tamaño máximo de entrada es 10 MB."""
+    demasiado_grande = b"0" * (10 * 1024 * 1024 + 1)
+    detalle = _assert_error_json(_post(demasiado_grande), 400)
+    assert "supera" in detalle.lower()
+
+
 @pytest.mark.parametrize(
     "campo, valor",
     [
