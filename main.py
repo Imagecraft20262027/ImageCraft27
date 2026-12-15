@@ -3,7 +3,7 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import RedirectResponse
 # Los manejadores globales de errores se centralizan en core/exception_handlers.py
 from core.exception_handlers import register_exception_handlers
-from routers import crop_rotate, health, resize_convert, watermark
+from routers import crop_rotate, filters, health, resize_convert, watermark
 
 app = FastAPI(
     title="ImageCraft API",
@@ -75,4 +75,10 @@ app.include_router(
     resize_convert.router,
     prefix="/api/v1",
     tags=["Resize & Convert"],
+)
+
+app.include_router(
+    filters.router,
+    prefix="/api/v1",
+    tags=["Filters"],
 )
