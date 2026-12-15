@@ -165,6 +165,29 @@ def test_archivo_vacio_responde_400():
     assert response.status_code == 400
 
 
+def test_gif_no_se_admite():
+    response = _enviar({"filter": "grayscale"}, formato="GIF", nombre="foto.gif", tipo="image/gif")
+    assert response.status_code == 400
+
+
+def test_archivo_de_mas_de_10_mb_responde_400():
+    # PNG válido con bytes de relleno al final: Pillow lo abre, pero pesa más de 10 MB.
+    contenido = _bytes(_imagen_de_prueba()) + b"\0" * (10 * 1024 * 1024)
+    response = client.post(
+        URL,
+        files={"file": ("grande.png", contenido, "image/png")},
+        data={"filter": "grayscale"},
+    )
+    assert response.status_code == 400
+
+
+def test_imagen_con_dimensiones_excesivas_responde_400(monkeypatch):
+    # Se baja el límite de píxeles de Pillow para simular una imagen enorme sin crearla.
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1000)
+    response = _enviar({"filter": "grayscale"})
+    assert response.status_code == 400
+
+
 # ---------- Documentación (Swagger) ----------
 
 def test_swagger_muestra_los_campos_filter_e_intensity():
